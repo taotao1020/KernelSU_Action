@@ -129,7 +129,7 @@ jobs:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_COMPILERCHECK: "%compiler% -dumpmachine; %compiler% -dumpversion"
       CCACHE_NOHASHDIR: "true"
-      CCACHE_HARDLINK: "true"
+      CCACHE_HARDLINK: "false"
       CCACHE_SLOPPINESS: "time_macros"
 
       # workflow inputs -> IN_* overrides consumed by scripts/config.sh
