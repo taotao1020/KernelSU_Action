@@ -140,7 +140,7 @@ susfs_apply() {
 									python3 "${WORKSPACE}/apply_susfs_compat.py" "$KERNEL_DIR" "$kernel_patch" \
 															|| die "the SUSFS kernel patch (6.12 compat) did not apply cleanly.
 															       This usually means SUSFS_BRANCH does not match your kernel. Detected
-																          kernel ${kver}, used branch '${branch}'.																		  	
+																          kernel ${kver}, used branch '${branch}'."
 		else
 			try_kernel_patch "$kernel_patch" \
 					|| die "the SUSFS kernel patch did not apply cleanly.
