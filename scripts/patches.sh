@@ -133,10 +133,20 @@ susfs_apply() {
 		[ -n "$kernel_patch" ] && [ -f "$kernel_patch" ] \
 			|| die "no 50_add_susfs_in_*.patch found in ${kp}"
 
-		try_kernel_patch "$kernel_patch" \
-			|| die "the SUSFS kernel patch did not apply cleanly.
+		if [ "$kver" = "6.12" ]; then
+				curl -fsSL -o "${WORKSPACE}/apply_susfs_compat.py" \
+							https://raw.githubusercontent.com/WildKernels/GKI_KernelSU_SUSFS/dev/.github/scripts/apply_susfs_compat.py \
+										|| die "failed to download apply_susfs_compat.py"
+									python3 "${WORKSPACE}/apply_susfs_compat.py" "$KERNEL_DIR" "$kernel_patch" \
+															|| die "the SUSFS kernel patch (6.12 compat) did not apply cleanly.
+															       This usually means SUSFS_BRANCH does not match your kernel. Detected
+																          kernel ${kver}, used branch '${branch}'.																		  	
+		else
+			try_kernel_patch "$kernel_patch" \
+					|| die "the SUSFS kernel patch did not apply cleanly.
        This usually means SUSFS_BRANCH does not match your kernel. Detected
        kernel ${kver}, used branch '${branch}'."
+	   	fi
 	fi
 
 	# 3. Patch the KernelSU side -- but only when the variant does not already
