@@ -220,7 +220,11 @@ ksu_install() {
 	fi
 	manager_url=$(ksu_manager_url "$variant")
 
-	export_env KSU_DIR "$dir"
+		if [ -f "${ksu_dir}/kernel/kbuild-config/cflags.mk" ]; then
+				sed -i 's/ -g0 / /g; s/-g0 /g' "${ksu_dir}/kernel/kbuild-config/cflags.mk"
+						info "stripped -g0 from SukiSU cflags.mk for Linux 6.12 gendwarfksyms"
+							fi
+							export_env KSU_DIR "$dir"
 	export_env KSU_NAME "$name"
 	export_env KSU_REF_RESOLVED "${ref:-<latest-tag>}"
 	export_env KSU_VERSION_LABEL "$version_label"
