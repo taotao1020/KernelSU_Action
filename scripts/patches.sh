@@ -827,7 +827,7 @@ kpm_patch_image() {
 	"$tool" -p -i "$raw" -k "$kpimg" -o "$out" \
 		|| die "kptools-linux patch failed"
 	[ -s "$out" ] || die "kptools-linux did not produce oImage"
-	python3 "$(dirname "${BASH_SOURCE[0]}")/verify_kpm.py" "$out" "$raw" \
+	python3 "$(cd "$(dirname "$WORKSPACE")" && pwd)/scripts/verify_kpm.py" "$out" "$raw" \
 		|| die "KPM image verification failed; refusing to package"
 	mv -f "$out" "$image"
 	ok "KPM applied to $(basename "$image") (raw backup: Image.raw)"
