@@ -807,27 +807,33 @@ custom_patches_apply() {
 
 # ======================================================================== KPM
 
-# SukiSU-Nova's Kernel Patch Module support needs a post-link step: the
-# patch_linux tool rewrites the built Image and emits oImage.
+# SukiSU-Nova's Kernel Patch Module support needs a post-link step.
+# Use kptools-linux with the full kpimg explicitly: the bundled patch_linux
+# wrapper produced an empty-shell image (B jumping past EOF, no KP11
+# payload) on the 6.12 GKI build, so verify the result before packaging.
 kpm_patch_image() {
 	local image=$1
-	group "Applying KPM (patch_linux)"
-	local dir tool
+	group "Applying KPM (kptools-linux + kpimg)"
+	local dir tool kpimg raw out
 	dir=$(sukisu_patch_dir)
-	tool="${dir}/kpm/patch_linux"
-	[ -f "$tool" ] || die "kpm/patch_linux not found in ${SUKISU_PATCH_REPO}"
+	tool="${dir}/kpm/kptools-linux"
+	kpimg="${dir}/kpm/kpimg"
+	[ -f "$tool" ] || die "kpm/kptools-linux not found in ${SUKISU_PATCH_REPO}"
+	[ -s "$kpimg" ] || die "kpm/kpimg missing or empty in ${SUKISU_PATCH_REPO}"
 	chmod +x "$tool"
-	( cd "$(dirname "$image")" && "$tool" "$(basename "$image")" ) \
-		|| die "patch_linux failed"
-	local out
+	raw="$(dirname "$image")/Image.raw"
 	out="$(dirname "$image")/oImage"
-	[ -f "$out" ] || die "patch_linux did not produce oImage"
+	cp -f "$image" "$raw"
+	"$tool" -p -i "$raw" -k "$kpimg" -o "$out" \
+		|| die "kptools-linux patch failed"
+	[ -s "$out" ] || die "kptools-linux did not produce oImage"
+	python3 "$(dirname "${BASH_SOURCE[0]}")/verify_kpm.py" "$out" "$raw" \
+		|| die "KPM image verification failed; refusing to package"
 	mv -f "$out" "$image"
-	ok "KPM applied to $(basename "$image")"
-	summary "| KPM | applied |"
+	ok "KPM applied to $(basename "$image") (raw backup: Image.raw)"
+	summary "| KPM | applied (kptools-linux + kpimg, verified) |"
 	endgroup
 }
-
 # --------------------------------------------------------------------- main ---
 
 if [ "${BASH_SOURCE[0]}" = "${0}" ]; then
