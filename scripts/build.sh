@@ -166,6 +166,17 @@ verify_effective_config() {
 	if is_true "${ENABLE_BBG:-false}"; then
 		_req CONFIG_BBG "ENABLE_BBG=true"
 	fi
+	# Every EXTRA_DEFCONFIG entry must survive defconfig expansion; a symbol
+	# silently dropped by unmet dependencies fails the build here.
+	if [ -n "${EXTRA_DEFCONFIG:-}" ]; then
+		local kv
+		for kv in $(printf '%s' "$EXTRA_DEFCONFIG" | tr '\n' ' '); do
+			case "$kv" in
+				*=y) _req "${kv%%=*}" "EXTRA_DEFCONFIG" ;;
+				*=n) kconf_is_enabled "$dotconfig" "${kv%%=*}" && { warn "effective .config still has ${kv%%=*}=y (EXTRA_DEFCONFIG)"; failures=$((failures + 1)); } ;;
+			esac
+		done
+	fi
 	if is_true "${ADD_OVERLAYFS_CONFIG:-false}"; then
 		_req CONFIG_OVERLAY_FS "ADD_OVERLAYFS_CONFIG=true"
 	fi
