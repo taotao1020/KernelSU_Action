@@ -106,6 +106,10 @@ make_anykernel3() {
 
 	cp "${BOOT_OUT}/${KERNEL_IMAGE_NAME}" "${AK3}/" \
 		|| die "kernel image missing at ${BOOT_OUT}/${KERNEL_IMAGE_NAME}"
+	# Ship the unpatched kernel alongside for A/B comparison.
+	if [ -f "${BOOT_OUT}/Image.raw" ]; then
+		cp "${BOOT_OUT}/Image.raw" "${AK3}/"
+	fi
 	if is_true "${CHECK_DTBO_IS_OK:-false}"; then
 		cp "${BOOT_OUT}/dtbo.img" "${AK3}/"
 	fi
@@ -209,7 +213,7 @@ write_manifest() {
 
 	: >"${meta_dir}/SHA256SUMS"
 	local f
-	for f in "${BOOT_OUT}/${KERNEL_IMAGE_NAME}" "${BOOT_OUT}/dtbo.img" "${WORKSPACE}/boot.img" "${AK3_ZIP_PATH:-}"; do
+	for f in "${BOOT_OUT}/${KERNEL_IMAGE_NAME}" "${BOOT_OUT}/Image.raw" "${BOOT_OUT}/dtbo.img" "${WORKSPACE}/boot.img" "${AK3_ZIP_PATH:-}"; do
 		[ -n "$f" ] && [ -f "$f" ] || continue
 		printf '%s  %s\n' "$(sha256_file "$f")" "$(basename "$f")" >>"${meta_dir}/SHA256SUMS"
 	done
